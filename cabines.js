@@ -1,6 +1,9 @@
 /* Cabines téléphoniques partenaires — demandes nationales diffusées */
 (function(){
 "use strict";
+const cabHiddenStyle=document.createElement("style");
+cabHiddenStyle.textContent="#cabinesTelephoniques [hidden]{display:none!important}";
+document.head.appendChild(cabHiddenStyle);
 const $=id=>document.getElementById(id);
 const CABINES_SCRIPT_URL=document.currentScript?.src||document.baseURI;
 const CAB_PAYMENT_ASSETS={wave:"assets/payments/wave.svg",orange:"assets/payments/orange-money.svg",mtn:"assets/payments/mtn-momo.svg",moov:"assets/payments/moov-money.svg",djamo:"assets/payments/djamo.svg"};
