@@ -134,6 +134,12 @@ test("Cabine téléphonique: les cinq logos de paiement ont des fichiers dédié
   assert.match(cabines, /Vérifiez le récapitulatif, choisissez votre moyen de paiement, puis confirmez/);
 });
 
+test("Souscription cabine: le réseau choisi à la première étape est conservé sans second choix", () => {
+  assert.match(cabines, /id="cabOperatorWrap"/);
+  assert.match(cabines, /\$\("cabOperatorWrap"\)\.hidden=mode!==\\"transfer\\"/);
+  assert.match(cabines, /\$\("cabOperateur"\)\.value=cabChosenOperator/);
+});
+
 test("Catalogue cabine: normaliser opérateur et catégorie, et respecter les champs masqués", () => {
   assert.match(cabines, /normaliserCle=v=>String\(v\?\?""\)\.normalize\("NFD"\)/);
   assert.match(cabines, /normaliserType\(x\.type\)===kind/);
