@@ -292,7 +292,9 @@ const css=document.createElement("style");css.textContent=`
 #cabinesTelephoniques #cabOperatorChoices .cab-operator-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
 #cabinesTelephoniques #cabSubscribeChoices .cab-operator-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
 #cabinesTelephoniques .cab-logo-choice.selected{border-color:#16834a;background:#f0faf3;box-shadow:0 0 0 2px #16834a18}
-#cabinesTelephoniques #cabPaymentChoices .cab-payment-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
+#cabinesTelephoniques #cabPaymentChoices .cab-logo-choice{flex:1 0 112px;width:112px;min-width:112px;height:76px;min-height:76px;padding:5px;border-radius:14px}
+#cabinesTelephoniques #cabPaymentChoices .cab-payment-logo{display:block;width:100%;height:100%;max-width:none;max-height:64px;object-fit:contain}
+@media(max-width:520px){#cabinesTelephoniques #cabPaymentChoices{gap:7px;overflow-x:auto;scrollbar-width:thin}#cabinesTelephoniques #cabPaymentChoices .cab-logo-choice{flex-basis:88px;width:88px;min-width:88px;height:68px;min-height:68px;padding:4px}#cabinesTelephoniques #cabPaymentChoices .cab-payment-logo{max-height:58px}}
 #cabinesTelephoniques .cab-brand.wave{color:#0879e8;font-size:19px}
 #cabinesTelephoniques .cab-brand.djamo{color:#141414;font-size:18px}
 #cabinesTelephoniques .cab-hidden-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
