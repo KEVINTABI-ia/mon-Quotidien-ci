@@ -185,27 +185,40 @@ function rendreCatalogueCabine(){
  const periodeForfait=x=>{
   const validity=String(x.validity||"").toLowerCase().trim();
   const group=String(x.group||"").toLowerCase();
-  if(/nuit|22h/.test(validity+" "+group))return "nuit";
-  const hours=validity.match(/^(\d+)\s*heures?$/);
-  if(hours)return "heures";
-  const days=validity.match(/^(\d+)\s*jours?$/);
-  if(days){const n=Number(days[1]);if(n<=4)return "jour";if(n<=21)return "semaine";if(n===30)return "mois";if(n>21&&n<30)return "intermediaire";}
-  return "autres";
+  if(/special|spécial/.test(group))return "special";
+  if(/mix/.test(group)||normaliserType(x.type)==="forfait_mixte")return "mix";
+  if(/nuit|22h/.test(validity+" "+group))return "special";
+  const hours=validity.match(/^(\\d+)\\s*heures?$/);
+  if(hours)return "special";
+  const days=validity.match(/^(\\d+)\\s*jours?$/);
+  if(days){const n=Number(days[1]);if(n<=3)return "jour";if(n<=21)return "semaine";if(n>=22)return "mois";}
+  if(/jour/.test(group))return "jour";
+  if(/semaine|week/.test(group))return "semaine";
+  if(/mois|month/.test(group))return "mois";
+  return "special";
  };
  const periodes=[
-  ["jour","Pass Jour"],["semaine","Pass Semaine"],["intermediaire","Autres durées"],
-  ["mois","Pass Mois"],["heures","Pass Heures"],["nuit","Pass Nuit"],["autres","Autres durées"]
+  ["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["special","Spécial"],["mix","Mix"]
  ];
  const card=x=>'<button type="button" class="cab-offer-choice" data-cab-offer="'+cabForfaits.indexOf(x)+'" aria-label="'+esc(x.name)+', '+x.price.toLocaleString("fr-FR")+' FCFA, '+esc(x.validity)+'"><span class="cab-offer-choice-name">'+esc(x.name)+'</span><span class="cab-offer-choice-meta"><strong>'+x.price.toLocaleString("fr-FR")+' FCFA</strong><span>⏱ '+esc(x.validity)+'</span></span></button>';
  let html='<div class="cab-catalog-head"><h3>Forfaits — '+esc(op)+'</h3></div>';
- if(matching.length){
-  for(const [key,label] of periodes){
-   const offers=matching.filter(x=>periodeForfait(x)===key);
-   if(!offers.length)continue;
-   html+='<section class="cab-offer-period" data-cab-period="'+key+'"><h4>'+label+' <span>('+offers.length+')</span></h4><div class="cab-offer-choice-list">'+offers.map(card).join("")+'</div></section>';
+ const available=periodes.map(([key,label])=>({key,label,offers:matching.filter(x=>periodeForfait(x)===key)})).filter(x=>x.offers.length);
+ if(available.length){
+  html+='<div class="cab-period-filters" role="group" aria-label="Filtrer les forfaits">';
+  for(const item of available)html+='<button type="button" class="cab-period-filter" data-period-filter="'+item.key+'" aria-pressed="false">'+item.label+' <span>'+item.offers.length+'</span></button>';
+  html+='</div>';
+  for(const item of available){
+   html+='<section class="cab-offer-period" data-cab-period="'+item.key+'" hidden><div class="cab-offer-choice-list">'+item.offers.map(card).join("")+'</div></section>';
   }
  }else html+='<div class="cab-item">Aucune offre répertoriée pour cet opérateur et cette catégorie. Choisissez une autre catégorie ou un autre opérateur.</div>';
- root.innerHTML=html+'<p class="cab-muted">Sélectionnez un forfait pour afficher le récapitulatif et poursuivre le paiement.</p>';
+ root.innerHTML=html+'<p class="cab-muted">Choisissez une durée pour afficher les forfaits disponibles.</p>';
+ const filters=root.querySelectorAll("[data-period-filter]");
+ filters.forEach((b,index)=>b.onclick=()=>{
+  const key=b.dataset.periodFilter;
+  filters.forEach(btn=>{const active=btn===b;btn.classList.toggle("selected",active);btn.setAttribute("aria-pressed",active?"true":"false");});
+  root.querySelectorAll("[data-cab-period]").forEach(section=>section.hidden=section.dataset.cabPeriod!==key);
+ });
+ if(filters.length)filters[0].click();
  root.querySelectorAll("[data-cab-offer]").forEach(b=>b.onclick=()=>selectionnerForfaitCabine(cabForfaits[Number(b.dataset.cabOffer)]));
  const generic=()=>{ $("cabMontant").value="";$("cabDetails").value="Forfait "+(cabTypeLabels[kind]||"")+" à préciser avec le cabiniste."; $("cabCommuneClient").focus(); document.getElementById("cabNumero").scrollIntoView({behavior:"smooth",block:"center"});};
  $("cabMtnChoose")?.addEventListener("click",generic);$("cabOrangeChoose")?.addEventListener("click",generic);
@@ -242,6 +255,10 @@ $("cabService").addEventListener("change",rendreCatalogueCabine);
 rendreCatalogueCabine();
 const css=document.createElement("style");css.textContent=`
 #cabinesTelephoniques{max-width:760px;margin:0 auto}
+#cabinesTelephoniques .cab-period-filters{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin}
+#cabinesTelephoniques .cab-period-filter{flex:0 0 auto;min-height:42px;padding:9px 15px;border:1px solid #dce5df;border-radius:999px;background:#f5f8f6;color:#31513d;font-weight:800;white-space:nowrap}
+#cabinesTelephoniques .cab-period-filter.selected{background:#16834a;color:#fff;border-color:#16834a}
+#cabinesTelephoniques .cab-period-filter span{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;min-width:20px;height:20px;border-radius:10px;background:#ffffff35;font-size:11px}
 #cabinesTelephoniques .cab-offer-period{margin:18px 0 24px}
 #cabinesTelephoniques .cab-offer-period>h4{display:flex;align-items:center;gap:8px;margin:18px 2px 12px;color:#68786e;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 #cabinesTelephoniques .cab-offer-period>h4 span{font-size:12px;font-weight:600;color:#87918a}
