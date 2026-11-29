@@ -55,7 +55,11 @@ test("Catalogue cabine: les offres sont regroupées par durée et les cartes aff
   assert.match(cabines, /\["jour","Jour"\]/);
   assert.match(cabines, /\["semaine","Semaine"\]/);
   assert.match(cabines, /\["mois","Mois"\]/);
-  assert.match(cabines, /cab-period-filters/);\n  assert.match(cabines, /data-period-filter/);\n  assert.match(cabines, /cab-period-filter/);\n  assert.match(cabines, /\["special","Spécial"\]/);\n  assert.match(cabines, /\["mix","Mix"\]/);
+  assert.match(cabines, /cab-period-filters/);
+  assert.match(cabines, /data-period-filter/);
+  assert.match(cabines, /cab-period-filter/);
+  assert.match(cabines, /\["special","Spécial"\]/);
+  assert.match(cabines, /\["mix","Mix"\]/);
   assert.match(cabines, /x\.name\).*cab-offer-choice-meta/);
   assert.match(cabines, /x\.price\.toLocaleString\("fr-FR"\)/);
   assert.match(cabines, /esc\(x\.validity\)/);
