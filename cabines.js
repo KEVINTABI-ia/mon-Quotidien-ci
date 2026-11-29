@@ -1,6 +1,9 @@
 /* Cabines téléphoniques partenaires — demandes nationales diffusées */
 (function(){
 "use strict";
+const cabHiddenStyle=document.createElement("style");
+cabHiddenStyle.textContent="#cabinesTelephoniques [hidden]{display:none!important}";
+document.head.appendChild(cabHiddenStyle);
 const $=id=>document.getElementById(id);
 const CABINES_SCRIPT_URL=document.currentScript?.src||document.baseURI;
 const CAB_PAYMENT_ASSETS={wave:"assets/payments/wave.svg",orange:"assets/payments/orange-money.svg",mtn:"assets/payments/mtn-momo.svg",moov:"assets/payments/moov-money.svg",djamo:"assets/payments/djamo.svg"};
@@ -22,15 +25,15 @@ section.innerHTML=`<h2>📞 Cabine téléphonique</h2>
 <button id="cabStartSubscribe" class="cab-menu-card" type="button"><span class="cab-menu-icon cab-phone-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="7" width="28" height="50" rx="6" fill="none" stroke="#12a9d6" stroke-width="5"/><path d="M27 14h10M29 49h6" stroke="#12a9d6" stroke-width="3" stroke-linecap="round"/></svg></span><strong>Souscrire</strong><small>Forfait appel ou internet</small></button>
 <button id="cabStartHistory" class="cab-menu-card" type="button"><span class="cab-menu-icon cab-wallet-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="17" width="46" height="35" rx="7" fill="#ec4899"/><path d="M9 23V16a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v2" fill="none" stroke="#be185d" stroke-width="4"/><path d="M39 29h16v13H39a6 6 0 0 1 0-13Z" fill="#f9a8d4"/><circle cx="43" cy="35.5" r="2.5" fill="#9d174d"/><circle cx="19" cy="49" r="7" fill="#fbbf24"/></svg></span><strong>Historique</strong><small>Mes transactions</small></button>
 </div>
-<div id="cabSubscribeChoices" class="cab-subscribe-choices" hidden><h3>Choisissez votre opérateur</h3><div class="cab-subscribe-grid"><button class="cab-sub-choice" type="button" data-cab-operator="Orange"><strong>Orange CI</strong></button><button class="cab-sub-choice" type="button" data-cab-operator="MTN"><strong>MTN CI</strong></button><button class="cab-sub-choice" type="button" data-cab-operator="Moov Africa"><strong>Moov Africa</strong></button></div><button id="cabBackToMenu" class="cab-back" type="button">← Retour aux services</button></div>
+<div id="cabSubscribeChoices" class="cab-subscribe-choices" hidden><h3>Choisissez votre opérateur</h3><div class="cab-choice-row"><button type="button" class="cab-logo-choice" data-cab-operator="Orange" aria-label="Orange CI" aria-pressed="false"><img class="cab-operator-logo" src="${cabOperatorLogo('orange')}" alt="Orange CI" loading="eager" decoding="async"/></button><button type="button" class="cab-logo-choice" data-cab-operator="MTN" aria-label="MTN CI" aria-pressed="false"><img class="cab-operator-logo" src="${cabOperatorLogo('mtn')}" alt="MTN CI" loading="eager" decoding="async"/></button><button type="button" class="cab-logo-choice" data-cab-operator="Moov Africa" aria-label="Moov Africa" aria-pressed="false"><img class="cab-operator-logo" src="${cabOperatorLogo('moov')}" alt="Moov Africa" loading="eager" decoding="async"/></button></div><button id="cabBackToMenu" class="cab-back" type="button">← Retour aux services</button></div>
 <div id="cabCategoryChoices" class="cab-subscribe-choices" hidden><h3 id="cabCategoryTitle">Choisissez une catégorie</h3><div class="cab-subscribe-grid"><button id="cabStartCalls" class="cab-sub-choice" type="button"><span class="cab-sub-symbol">☎</span><strong>Forfait appel</strong></button><button id="cabStartInternet" class="cab-sub-choice" type="button"><span class="cab-sub-symbol">▥</span><strong>Forfait internet</strong></button><button id="cabStartMixed" class="cab-sub-choice" type="button"><span class="cab-sub-symbol">▤</span><strong>Forfait mixte</strong><small>Selon les offres de l’opérateur</small></button></div><button id="cabBackToOperators" class="cab-back" type="button">← Retour aux opérateurs</button></div>
 <div id="cabRequestForm" class="cab-item" hidden><h3 id="cabFormTitle">Nouvelle opération</h3><button id="cabBackToCategory" class="cab-back" type="button">← Retour aux catégories</button>
 <div id="cabServiceWrap"><label>Type de service</label><select id="cabService"><option value="transfert_unites">Transfert d’unité</option><option value="forfait_appels">Forfait appel</option><option value="forfait_internet">Forfait internet</option><option value="forfait_mixte">Forfait mixte</option></select></div>
-<label>Opérateur</label><div class="cab-choice-row" id="cabOperatorChoices">
+<div id="cabOperatorWrap"><label>Opérateur</label><div class="cab-choice-row" id="cabOperatorChoices">
 <button type="button" class="cab-logo-choice selected" data-operator="Orange" aria-label="Orange"><img class="cab-operator-logo" src="${cabOperatorLogo('orange')}" alt="Orange CI" loading="eager" decoding="async"></button>
 <button type="button" class="cab-logo-choice" data-operator="MTN" aria-label="MTN"><img class="cab-operator-logo" src="${cabOperatorLogo('mtn')}" alt="MTN CI" loading="eager" decoding="async"></button>
 <button type="button" class="cab-logo-choice" data-operator="Moov Africa" aria-label="Moov Africa"><img class="cab-operator-logo" src="${cabOperatorLogo('moov')}" alt="Moov Africa" loading="eager" decoding="async"></button></div>
-<select id="cabOperateur" class="cab-hidden-select" aria-hidden="true" tabindex="-1"><option>Orange</option><option>MTN</option><option>Moov Africa</option></select>
+</div><select id="cabOperateur" class="cab-hidden-select" aria-hidden="true" tabindex="-1"><option>Orange</option><option>MTN</option><option>Moov Africa</option></select>
 <div id="cabNumeroWrap"><label>Numéro du bénéficiaire</label><input id="cabNumero" type="tel" maxlength="20" placeholder="Numéro du bénéficiaire"></div><div id="cabCatalogue"></div>
 <div id="cabAmountWrap"><label>Montant du transfert souhaité auprès de la cabine (FCFA)</label><input id="cabMontant" type="number" min="200" max="500000" step="1" inputmode="numeric" placeholder="Ex. 1 000"></div>
 <div id="cabCommuneWrap" hidden><label>Commune / ville</label><input id="cabCommuneClient" maxlength="60" placeholder="Ex. Yopougon"></div>
@@ -175,8 +178,10 @@ let cabSelectedOffer=null;
 function rendreCatalogueCabine(){
  cabSelectedOffer=null;
  const root=$("cabCatalogue");if(!root)return;
- const op=$("cabOperateur").value,kind=$("cabService").value;
- const matching=cabForfaits.filter(x=>x.op===op&&x.type===kind);
+ const normaliserCle=v=>String(v??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+ const normaliserType=v=>({appel:"forfait_appels",appels:"forfait_appels",internet:"forfait_internet",mixte:"forfait_mixte"}[normaliserCle(v)]||normaliserCle(v));
+ const op=normaliserCle($("cabOperateur").value),kind=normaliserType($("cabService").value);
+ const matching=cabForfaits.filter(x=>normaliserCle(x.op)===op&&normaliserType(x.type)===kind);
  const periodeForfait=x=>{
   const validity=String(x.validity||"").toLowerCase().trim();
   const group=String(x.group||"").toLowerCase();
@@ -285,24 +290,25 @@ const css=document.createElement("style");css.textContent=`
 #cabinesTelephoniques .cab-logo-choice{box-sizing:border-box;flex:1 1 0;min-width:0;height:112px;min-height:112px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #e2e8ef;border-radius:18px;padding:8px;overflow:hidden}
 #cabinesTelephoniques .cab-logo-choice svg{display:block;width:100%;max-width:none;height:100%;max-height:92px}
 #cabinesTelephoniques #cabOperatorChoices .cab-operator-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
+#cabinesTelephoniques #cabSubscribeChoices .cab-operator-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
 #cabinesTelephoniques .cab-logo-choice.selected{border-color:#16834a;background:#f0faf3;box-shadow:0 0 0 2px #16834a18}
 #cabinesTelephoniques #cabPaymentChoices .cab-payment-logo{display:block;width:100%;height:100%;max-width:none;max-height:92px;object-fit:contain}
 #cabinesTelephoniques .cab-brand.wave{color:#0879e8;font-size:19px}
 #cabinesTelephoniques .cab-brand.djamo{color:#141414;font-size:18px}
 #cabinesTelephoniques .cab-hidden-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
-#cabinesTelephoniques #cabCommuneWrap,#cabinesTelephoniques #cabDetailsWrap{display:block}
+#cabinesTelephoniques [hidden]{display:none!important}
 
 @media(max-width:380px){#cabinesTelephoniques .cab-menu-card{min-height:132px;padding:10px 4px}#cabinesTelephoniques .cab-menu-card strong{font-size:13px}#cabinesTelephoniques .cab-menu-icon{width:56px;height:56px}}
 `;document.head.appendChild(css);
 function ouvrirCabinesTelephoniques(){if(typeof ouvrirSectionPleinEcran==="function")ouvrirSectionPleinEcran("cabinesTelephoniques","Cabine téléphonique");else section.style.display="block";chargerHistorique();}
 window.ouvrirCabinesTelephoniques=ouvrirCabinesTelephoniques;
 let cabRequestMode="transfer";
-function ouvrirFormulaireCabine(mode,serviceType){cabRequestMode=mode;cabSelectedOffer=null;$("cabRequestForm").hidden=false;$("cabClientChoices").hidden=true;$("cabSubscribeChoices").hidden=true;$("cabCategoryChoices").hidden=true;$("cabHistoryView").hidden=true;$("cabFormTitle").textContent=mode==="transfer"?"Transfert d’unité":serviceType==="forfait_internet"?"Souscrire un forfait internet":serviceType==="forfait_mixte"?"Souscrire un forfait mixte":"Souscrire un forfait appel";$("cabService").value=mode==="transfer"?"transfert_unites":serviceType;if(mode==="subscribe"&&cabChosenOperator){$("cabOperateur").value=cabChosenOperator;}$("cabService").disabled=mode==="transfer";$("cabServiceWrap").hidden=true;$("cabOperatorChoices").hidden=mode!=="transfer";$("cabCatalogue").hidden=mode==="transfer";$("cabAmountWrap").hidden=mode!=="transfer";$("cabFeePreview").hidden=mode!=="transfer";$("cabPaymentWrap").hidden=mode!=="transfer";resetCabPaymentSelection();$("cabCommuneWrap").hidden=true;$("cabDetailsWrap").hidden=true;$("cabNumeroWrap").hidden=false;rendreCatalogueCabine();$("cabNumero").focus();}
+function ouvrirFormulaireCabine(mode,serviceType){cabRequestMode=mode;cabSelectedOffer=null;$("cabRequestForm").hidden=false;$("cabClientChoices").hidden=true;$("cabSubscribeChoices").hidden=true;$("cabCategoryChoices").hidden=true;$("cabHistoryView").hidden=true;$("cabFormTitle").textContent=mode==="transfer"?"Transfert d’unité":serviceType==="forfait_internet"?"Souscrire un forfait internet":serviceType==="forfait_mixte"?"Souscrire un forfait mixte":"Souscrire un forfait appel";$("cabService").value=mode==="transfer"?"transfert_unites":serviceType;if(mode==="subscribe"&&cabChosenOperator){$("cabOperateur").value=cabChosenOperator;}$("cabService").disabled=mode==="transfer";$("cabServiceWrap").hidden=true;$("cabOperatorWrap").hidden=mode!=="transfer";$("cabOperatorChoices").hidden=mode!=="transfer";$("cabCatalogue").hidden=mode==="transfer";$("cabAmountWrap").hidden=mode!=="transfer";$("cabFeePreview").hidden=mode!=="transfer";$("cabPaymentWrap").hidden=mode!=="transfer";resetCabPaymentSelection();$("cabCommuneWrap").hidden=true;$("cabDetailsWrap").hidden=true;$("cabNumeroWrap").hidden=false;rendreCatalogueCabine();$("cabNumero").focus();}
 function retourMenuCabine(){ $("cabRequestForm").hidden=true;$("cabSubscribeChoices").hidden=true;$("cabCategoryChoices").hidden=true;$("cabHistoryView").hidden=true;$("cabClientChoices").hidden=false;$("cabMessage").textContent="";$("cabEnvoyer").disabled=false;}
 $("cabStartTransfer").onclick=()=>ouvrirFormulaireCabine("transfer","transfert_unites");
 $("cabStartSubscribe").onclick=()=>{$("cabClientChoices").hidden=true;$("cabCategoryChoices").hidden=true;$("cabSubscribeChoices").hidden=false;};
 let cabChosenOperator="";
-$("cabSubscribeChoices").querySelectorAll("[data-cab-operator]").forEach(b=>b.onclick=()=>{cabChosenOperator=b.dataset.cabOperator;$("cabOperateur").value=cabChosenOperator;cabSelectLogo("cabOperatorChoices","operator","cabOperateur",cabChosenOperator);$("cabSubscribeChoices").hidden=true;$("cabCategoryChoices").hidden=false;$("cabCategoryTitle").textContent="Opérateur : "+cabChosenOperator+" — choisissez une catégorie";$("cabStartMixed").hidden=cabChosenOperator==="Orange";});
+$("cabSubscribeChoices").querySelectorAll("[data-cab-operator]").forEach(b=>b.onclick=()=>{cabChosenOperator=b.dataset.cabOperator;$("cabOperateur").value=cabChosenOperator;cabSelectLogo("cabSubscribeChoices","cab-operator","cabOperateur",cabChosenOperator);$("cabSubscribeChoices").hidden=true;$("cabCategoryChoices").hidden=false;$("cabCategoryTitle").textContent="Opérateur : "+cabChosenOperator+" — choisissez une catégorie";$("cabStartMixed").hidden=cabChosenOperator==="Orange";});
 $("cabStartCalls").onclick=()=>ouvrirFormulaireCabine("subscribe","forfait_appels");
 $("cabStartInternet").onclick=()=>ouvrirFormulaireCabine("subscribe","forfait_internet");
 $("cabStartMixed").onclick=()=>ouvrirFormulaireCabine("subscribe","forfait_mixte");
